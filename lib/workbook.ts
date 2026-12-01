@@ -116,10 +116,12 @@ function addSectionBorder(sheet: ExcelJS.Worksheet, startRow: number, endRow: nu
 
 export async function createItemAnalysisWorkbook(payload: ExportPayload) {
   const questions = payload.questions
-    .filter((question) => Number.isFinite(question.maxPoints) && question.maxPoints > 0)
     .map((question) => ({ ...question, part: String(question.part || "").trim() || "Part 1" }));
 
   if (!questions.length) throw new Error("Add at least one question with a positive maximum score.");
+  if (questions.some((question) => !Number.isFinite(question.maxPoints) || question.maxPoints <= 0)) {
+    throw new Error("Every question must have a positive maximum score.");
+  }
   if (questions.length > 150) throw new Error("This template supports up to 150 questions per export.");
   const parts = [...new Set(questions.map((question) => question.part))];
   const canSeparateByPart = parts.length > 1;

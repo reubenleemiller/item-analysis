@@ -215,8 +215,11 @@ export default function Home() {
     }
   };
   const createGoogleSheet = async () => {
-    const exportQuestions = activeQuestions.filter((question) => Number(question.maxPoints) > 0);
+    const exportQuestions = activeQuestions;
     if (!exportQuestions.length) return setStatus("Add at least one question with a positive maximum score.");
+    if (exportQuestions.some((question) => !Number.isFinite(question.maxPoints) || question.maxPoints <= 0)) {
+      return setStatus("Every active question must have a positive maximum score.");
+    }
     if (!students.length) return setStatus("Import the student class list CSV before creating the sheet.");
     if (!googleAccessToken) return setStatus("Log in with Google before creating the sheet.");
     const spinnerStartedAt = Date.now();
